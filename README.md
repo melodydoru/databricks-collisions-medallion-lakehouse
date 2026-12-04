@@ -74,19 +74,16 @@ Delta tables in Unity Catalog.
 - Most collisions happen in clear, sunny weather, followed by rain and overcast.
 - Collisions peak on weekday afternoons from 3 pm to 5 pm, with Friday at 4 pm the highest.
 
-## Big Data assessment (5 V's)
-For this data, no. Volume is small (471,046 rows), velocity is low (published
-once a year), variety is low (structured CSV) and veracity is mixed (about
-33,000 rows have an unknown age, and the weather data is AI-generated). It
-would move toward Big Data with high-volume sources such as traffic sensor
-or GPS feeds.
-
-A lakehouse still fits: it keeps the raw files, gives clean Delta tables for
-SQL and dashboards, and can hold location, weather and traffic data in
-different formats later.
+## Scale and design choices
+At about 471,000 rows, published once a year as structured CSV, this data is
+not Big Data. I chose a lakehouse anyway because it keeps the raw files, gives
+clean Delta tables for SQL and dashboards, and can take location, weather and
+traffic data in different formats later. At larger volumes or with streaming
+sources (for example traffic sensors), I would use Structured Streaming with
+Auto Loader.
 
 ## Ingest and scheduling
-This pipeline is **batch**. Notebooks read complete files and can be
+This pipeline is **batch**: notebooks read complete files and can be
 scheduled with Databricks Jobs.
 
 | Dataset | Frequency | Update logic |
@@ -96,9 +93,6 @@ scheduled with Databricks Jobs.
 | Code lookup | Rarely | Reload the whole table |
 | Weather | Monthly with real data | Append each new month, join on year and month |
 
-For streaming sources (for example live traffic sensors) I would use
-Structured Streaming with Auto Loader and checkpoints, writing into the same
-Delta tables.
 
 ## Ideas for next steps
 - Collision location data, real Environment Canada weather, traffic volume, vehicle registration and gasoline prices
